@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 二次元谷子记账 - 吃谷账本 · 完整版</title>
+    <style>
+        :root {
+            --pink-50: #fff0f5;
+            --pink-100: #ffe0ec;
+            --pink-200: #ffc2d9;
+            --pink-300: #ff9ebb;
+            --pink-400: #ff7aa2;
+            --pink-500: #ff5c8a;
+            --pink-600: #f04878;
+            --purple-300: #c4a7ff;
+            --purple-400: #b388ff;
+            --purple-500: #9b6dff;
+            --purple-600: #7c4dff;
+            --bg: #fef5f9;
+            --card: #ffffff;
+            --text: #3d2c3a;
+            --text-secondary: #7a6b78;
+            --border: #f0dde8;
+            --shadow: 0 2px 16px rgba(180, 120, 160, 0.10);
+            --shadow-lg: 0 8px 32px rgba(160, 100, 140, 0.14);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 8px;
+            --sidebar-w: 230px;
+            --header-h: 60px;
+            --success: #4ecdc4;
+            --warning: #ffb347;
+            --danger: #ff6b6b;
+            --info: #6c9ce0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: ''; position: fixed; top: -120px; right: -120px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(255, 158, 187, 0.15) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none; z-index: 0;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -80px; left: -100px;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(180, 136, 255, 0.12) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none; z-index: 0;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: var(--sidebar-w); min-width: var(--sidebar-w);
+            background: linear-gradient(180deg, #fff5f9 0%, #fff 40%, #fdf2f9 100%);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+            box-shadow: 2px 0 24px rgba(180, 130, 160, 0.06);
+            transition: transform 0.3s;
+        }
+        .sidebar-logo {
+            padding: 22px 20px 18px; text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-logo .logo-icon { font-size: 40px; display: block; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .sidebar-logo h1 {
+            font-size: 1.15rem; font-weight: 700;
+            background: linear-gradient(135deg, #f04878, #b388ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-top: 4px; letter-spacing: 1px;
+        }
+        .sidebar-nav {
+            flex: 1; overflow-y: auto; padding: 12px 10px;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 16px; border-radius: var(--radius-sm);
+            cursor: pointer; transition: all 0.2s; font-size: 0.9rem;
+            font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; border: none; background: transparent;
+            width: 100%; text-align: left; white-space: nowrap;
+        }
+        .nav-item:hover { background: var(--pink-100); color: var(--pink-600); transform: translateX(3px); }
+        .nav-item.active {
+            background: linear-gradient(135deg, #ffe0ec, #f5e6ff);
+            color: var(--pink-600); font-weight: 700;
+            box-shadow: 0 2px 8px rgba(240, 72, 120, 0.12);
+            border-left: 3px solid var(--pink-500);
+        }
+        .nav-item .nav-icon { font-size: 1.2rem; width: 24px; text-align: center; flex-shrink: 0; }
+        .nav-divider { height: 1px; background: var(--border); margin: 8px 12px; opacity: 0.7; }
+        .nav-section-title {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;
+            color: #b8a0b0; padding: 4px 16px; font-weight: 600;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: var(--sidebar-w); flex: 1; padding: 24px 28px;
+            position: relative; z-index: 1; min-height: 100vh;
+            width: calc(100% - var(--sidebar-w));
+        }
+        .page { display: none; animation: fadeSlideIn 0.35s ease; }
+        .page.active { display: block; }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 卡片 */
+        .card {
+            background: var(--card); border-radius: var(--radius);
+            padding: 22px 24px; box-shadow: var(--shadow);
+            border: 1px solid var(--border); transition: box-shadow 0.3s;
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+        }
+        .card-title {
+            font-size: 1.05rem; font-weight: 700; color: var(--text);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-title .icon { font-size: 1.3rem; }
+
+        /* 统计小卡片 */
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--card); border-radius: var(--radius);
+            padding: 18px 20px; box-shadow: var(--shadow);
+            border: 1px solid var(--border); position: relative; overflow: hidden;
+            cursor: default; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .stat-card .stat-icon { font-size: 2rem; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+        .stat-card .stat-label { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; letter-spacing: 0.5px; }
+        .stat-card .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px; }
+        .stat-card.accent-pink .stat-value { color: #f04878; }
+        .stat-card.accent-purple .stat-value { color: #7c4dff; }
+        .stat-card.accent-teal .stat-value { color: #4ecdc4; }
+        .stat-card.accent-orange .stat-value { color: #f59e4b; }
+
+        /* 按钮 */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 18px; border-radius: 20px; border: none;
+            cursor: pointer; font-size: 0.85rem; font-weight: 600;
+            letter-spacing: 0.3px; transition: all 0.25s; white-space: nowrap;
+            font-family: inherit;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, #f04878, #e04070);
+            color: #fff; box-shadow: 0 4px 14px rgba(240, 72, 120, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(240, 72, 120, 0.4); }
+        .btn-secondary {
+            background: #fff; color: var(--pink-600); border: 2px solid var(--pink-300);
+        }
+        .btn-secondary:hover { background: var(--pink-50); border-color: var(--pink-500); }
+        .btn-sm { padding: 6px 13px; font-size: 0.78rem; border-radius: 15px; }
+        .btn-danger { background: #fff; color: #e05555; border: 2px solid #f5c6c6; }
+        .btn-danger:hover { background: #fff5f5; border-color: #e05555; }
+        .btn-success { background: linear-gradient(135deg, #4ecdc4, #3db8b0); color: #fff; box-shadow: 0 4px 14px rgba(78, 205, 196, 0.3); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid transparent; }
+        .btn-ghost:hover { background: var(--pink-50); color: var(--pink-600); }
+
+        /* 表单 */
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: var(--text); letter-spacing: 0.3px; }
+        .form-input, .form-select {
+            width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+            border-radius: var(--radius-xs); font-size: 0.88rem; transition: all 0.2s;
+            background: #fefcfd; color: var(--text); font-family: inherit; outline: none;
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--pink-400); box-shadow: 0 0 0 3px rgba(240, 72, 120, 0.06); background: #fff; }
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .form-row>* { flex: 1; min-width: 120px; }
+        .form-input[readonly] { background: #faf5f9; color: var(--text-secondary); cursor: default; }
+
+        /* 表格 */
+        .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        table th, table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        table th { background: #fef9fb; font-weight: 700; color: var(--text); font-size: 0.78rem; letter-spacing: 0.5px; text-transform: uppercase; }
+        table tbody tr { transition: background 0.2s; }
+        table tbody tr:hover { background: #fff9fb; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.3px; }
+        .badge-pink { background: #ffe0ec; color: #d04068; }
+        .badge-purple { background: #f0e4ff; color: #6b3fbf; }
+        .badge-teal { background: #e0faf6; color: #2d9d8e; }
+        .badge-orange { background: #fff3e0; color: #c77830; }
+        .badge-green { background: #e6f9e6; color: #3a8a3a; }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(60, 30, 45, 0.45);
+            z-index: 200; display: flex; align-items: center; justify-content: center;
+            animation: fadeIn 0.2s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: #fff; border-radius: var(--radius); padding: 28px 30px;
+            width: 90%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 20px 48px rgba(100, 50, 70, 0.25);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal h3 { margin-bottom: 18px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 20px; right: 20px; z-index: 300;
+            padding: 12px 20px; border-radius: 20px; color: #fff;
+            font-weight: 600; font-size: 0.85rem;
+            animation: slideInToast 0.3s ease, fadeOutToast 0.4s 2.5s forwards;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2); max-width: 350px;
+        }
+        @keyframes slideInToast { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutToast { to { opacity: 0; transform: translateY(-20px); } }
+        .toast-success { background: #4ecdc4; }
+        .toast-error { background: #ff6b6b; }
+
+        /* 进度条 */
+        .progress-bar { height: 8px; border-radius: 4px; background: #f0e0ea; overflow: hidden; margin-top: 4px; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .progress-fill.danger { background: linear-gradient(90deg, #ff6b6b, #f04878); }
+        .progress-fill.warning { background: linear-gradient(90deg, #ffb347, #f59e4b); }
+        .progress-fill.safe { background: linear-gradient(90deg, #4ecdc4, #6ccec8); }
+
+        /* 空状态 */
+        .empty-state { text-align: center; padding: 40px; color: var(--text-secondary); }
+        .empty-state .icon { font-size: 3rem; display: block; margin-bottom: 10px; opacity: 0.6; }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 260px; min-width: 260px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; width: 100%; padding: 16px; }
+            .stat-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .mobile-menu-btn {
+                display: block !important;
+                position: fixed; top: 12px; left: 12px; z-index: 150;
+                background: #fff; border: 2px solid var(--border);
+                border-radius: 50%; width: 40px; height: 40px;
+                font-size: 1.2rem; cursor: pointer; box-shadow: var(--shadow);
+            }
+        }
+        .mobile-menu-btn { display: none; }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-menu-btn" onclick="toggleSidebar()" title="菜单">☰</button>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <span class="logo-icon">🌸</span>
+            <h1>吃谷账本</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">📊 总览</div>
+            <button class="nav-item active" data-page="dashboard"><span class="nav-icon">🏠</span>仪表盘</button>
+            <button class="nav-item" data-page="bills"><span class="nav-icon">📋</span>账单列表</button>
+            <button class="nav-item" data-page="add-bill"><span class="nav-icon">➕</span>快捷记账</button>
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">💎 资产管理</div>
+            <button class="nav-item" data-page="accounts"><span class="nav-icon">💳</span>支付账户</button>
+            <button class="nav-item" data-page="materials"><span class="nav-icon">📚</span>素材库</button>
+            <button class="nav-item" data-page="budget"><span class="nav-icon">🎯</span>吃谷预算</button>
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">📈 分析</div>
+            <button class="nav-item" data-page="stats"><span class="nav-icon">📊</span>数据统计</button>
+            <button class="nav-item" data-page="profile"><span class="nav-icon">👤</span>个人中心</button>
+        </nav>
+        <div style="padding:14px 16px;border-top:1px solid var(--border);font-size:0.75rem;color:var(--text-secondary);text-align:center;">
+            🍡 二次元谷子记账 v1.1
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content" id="mainContent">
+        <!-- 仪表盘 -->
+        <section class="page active" id="page-dashboard">
+            <div class="stat-grid" id="dashboardStats"></div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <div class="card" style="flex:1;min-width:280px;">
+                    <div class="card-header"><span class="card-title"><span class="icon">🔥</span>最近账单</span></div>
+                    <div class="table-wrap"><table><thead><tr><th>时间</th><th>类型</th><th>IP</th><th>金额</th><th>状态</th></tr></thead><tbody id="dashboardRecentBills"></tbody></table></div>
+                </div>
+                <div class="card" style="flex:1;min-width:260px;">
+                    <div class="card-header"><span class="card-title"><span class="icon">🎯</span>预算概览</span></div>
+                    <div id="dashboardBudgetOverview"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 账单列表 -->
+        <section class="page" id="page-bills">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">📋</span>账单列表</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="switchPage('add-bill')">➕ 新增账单</button>
+                        <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 导出CSV</button>
+                    </div>
+                </div>
+                <div class="search-bar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                    <input class="form-input" type="text" placeholder="🔍 搜索备注/IP..." id="billSearchInput" oninput="renderBillList()" style="max-width:200px;">
+                    <select class="form-select" id="billFilterType" onchange="renderBillList()" style="max-width:140px;">
+                        <option value="">全部类型</option><option value="1">购入</option><option value="2">出物回血</option><option value="3">拼团补款</option><option value="4">代购杂费</option>
+                    </select>
+                    <select class="form-select" id="billFilterIP" onchange="renderBillList()" style="max-width:160px;">
+                        <option value="">全部IP</option>
+                    </select>
+                    <select class="form-select" id="billFilterStatus" onchange="renderBillList()" style="max-width:150px;">
+                        <option value="">全部状态</option><option value="1">现货</option><option value="2">待补款</option><option value="3">运输中</option><option value="4">囤货</option><option value="5">已出</option>
+                    </select>
+                </div>
+                <div class="table-wrap"><table><thead><tr><th>日期</th><th>类型</th><th>IP/角色</th><th>品类</th><th>本体价</th><th>运费</th><th>手续费</th><th>总金额</th><th>渠道</th><th>状态</th><th>操作</th></tr></thead><tbody id="billTableBody"></tbody></table></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
+                    <span style="font-size:0.8rem;color:var(--text-secondary);" id="billCountInfo"></span>
+                    <div style="display:flex;gap:6px;" id="billPagination"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 快捷记账 -->
+        <section class="page" id="page-add-bill">
+            <div class="card" style="max-width:650px;">
+                <div class="card-header"><span class="card-title"><span class="icon">➕</span>快捷记账</span></div>
+                <form id="addBillForm" onsubmit="return submitBill(event)">
+                    <div class="form-row">
+                        <div class="form-group"><label>交易类型 *</label><select class="form-select" id="billDealType" required onchange="onDealTypeChange()"><option value="1">🛒 购入</option><option value="2">💸 出物回血</option><option value="3">🤝 拼团补款</option><option value="4">📦 代购杂费</option></select></div>
+                        <div class="form-group"><label>支付账户 *</label><select class="form-select" id="billAccount" required></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>IP作品 *</label><select class="form-select" id="billIP" required onchange="updateRoleSelect()"></select></div>
+                        <div class="form-group"><label>角色 *</label><select class="form-select" id="billRole" required></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>谷子品类</label><select class="form-select" id="billGoodsType"><option value="">不选择</option></select></div>
+                        <div class="form-group"><label>数量</label><input class="form-input" type="number" id="billNum" value="1" min="1" step="1" oninput="calcTotalAmount()"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>本体单价 ¥</label><input class="form-input" type="number" id="billPrice" step="0.01" value="0.00" required oninput="calcTotalAmount()"></div>
+                        <div class="form-group"><label>运费 ¥</label><input class="form-input" type="number" id="billFreight" step="0.01" value="0.00" oninput="calcTotalAmount()"></div>
+                        <div class="form-group"><label>手续费 ¥</label><input class="form-input" type="number" id="billServiceFee" step="0.01" value="0.00" oninput="calcTotalAmount()"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>总金额 (自动计算)</label><input class="form-input" type="text" id="billTotal" readonly value="0.00"></div>
+                        <div class="form-group"><label>渠道</label><input class="form-input" type="text" id="billChannel" placeholder="如：煤炉、淘宝"></div>
+                        <div class="form-group"><label>物品状态</label><select class="form-select" id="billStatus"><option value="1">现货</option><option value="2">待补款</option><option value="3">运输中</option><option value="4">囤货</option><option value="5">已出</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>交易日期</label><input class="form-input" type="date" id="billDate" required></div>
+                        <div class="form-group"><label>标签</label><select class="form-select" id="billTag"><option value="">无</option></select></div>
+                    </div>
+                    <div class="form-group"><label>备注</label><input class="form-input" type="text" id="billRemark" placeholder="可选备注"></div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">✅ 提交账单</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 账户管理 -->
+        <section class="page" id="page-accounts">
+            <div class="card">
+                <div class="card-header"><span class="card-title"><span class="icon">💳</span>支付账户</span><button class="btn btn-primary btn-sm" onclick="openAccountModal()">➕ 添加账户</button></div>
+                <div class="stat-grid" id="accountCards"></div>
+                <div class="table-wrap"><table><thead><tr><th>账户名</th><th>余额</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="accountTableBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- 素材库 -->
+        <section class="page" id="page-materials">
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <div class="card" style="flex:1;min-width:280px;">
+                    <div class="card-header"><span class="card-title"><span class="icon">📺</span>IP作品</span><button class="btn btn-primary btn-sm" onclick="openIPModal()">➕ 添加IP</button></div>
+                    <div id="ipList" style="max-height:350px;overflow-y:auto;"></div>
+                </div>
+                <div class="card" style="flex:1;min-width:280px;">
+                    <div class="card-header"><span class="card-title"><span class="icon">🎭</span>角色管理</span><button class="btn btn-primary btn-sm" onclick="openRoleModal()">➕ 添加角色</button></div>
+                    <div id="roleList" style="max-height:350px;overflow-y:auto;"></div>
+                </div>
+                <div class="card" style="flex:1;min-width:240px;">
+                    <div class="card-header"><span class="card-title"><span class="icon">🏷️</span>谷子品类</span><button class="btn btn-primary btn-sm" onclick="openGoodsTypeModal()">➕ 添加品类</button></div>
+                    <div id="goodsTypeList" style="max-height:350px;overflow-y:auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 预算 -->
+        <section class="page" id="page-budget">
+            <div class="card">
+                <div class="card-header"><span class="card-title"><span class="icon">🎯</span>吃谷预算</span><button class="btn btn-primary btn-sm" onclick="openBudgetModal()">➕ 设置预算</button></div>
+                <div id="budgetList"></div>
+            </div>
+        </section>
+
+        <!-- 统计 -->
+        <section class="page" id="page-stats">
+            <div class="card">
+                <div class="card-header"><span class="card-title"><span class="icon">📊</span>数据统计</span></div>
+                <div id="statsContent"></div>
+            </div>
+        </section>
+
+        <!-- 个人中心 -->
+        <section class="page" id="page-profile">
+            <div class="card" style="max-width:500px;">
+                <div class="card-header"><span class="card-title"><span class="icon">👤</span>个人中心</span></div>
+                <div style="text-align:center;padding:20px;">
+                    <div style="font-size:4rem;">🌸</div>
+                    <h3 id="profileNickname">吃谷人</h3>
+                    <p style="color:var(--text-secondary);">用户ID: <span id="profileUserId">1</span></p>
+                    <button class="btn btn-secondary" onclick="changeNickname()">✏️ 修改昵称</button>
+                    <button class="btn btn-danger btn-sm" style="margin-top:10px;" onclick="resetAllData()">⚠️ 重置全部数据</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modalContainer"></div>
+    <div id="toastContainer"></div>
+
+    <script>
+        (function() {
+            // ==================== 全局数据管理 ====================
+            const STORAGE_KEY = 'anime_goods_account_v2';
+            const CURRENT_USER_ID = 1;
+
+            function getDefaultData() {
+                const now = new Date();
+                const fmt = d => d.toISOString().split('T')[0];
+                return {
+                    users: [{ id: 1, username: 'otaku', password: '123456', nickname: '吃谷樱花酱', avatar: '',
+                        create_time: fmt(now), status: 0 }],
+                    payAccounts: [
+                        { id: 1, user_id: 1, account_name: '微信零钱', balance: 1280.00, status: 1, is_delete: 0,
+                            create_time: fmt(now) },
+                        { id: 2, user_id: 1, account_name: '支付宝', balance: 3500.00, status: 1, is_delete: 0,
+                        create_time: fmt(now) },
+                        { id: 3, user_id: 1, account_name: '银行卡', balance: 8000.00, status: 1, is_delete: 0,
+                            create_time: fmt(now) },
+                    ],
+                    animeIPs: [
+                        { id: 1, user_id: 0, ip_name: '鬼灭之刃', sort: 1 }, { id: 2, user_id: 0, ip_name: '咒术回战',
+                            sort: 2 },
+                        { id: 3, user_id: 0, ip_name: '文豪野犬', sort: 3 }, { id: 4, user_id: 0, ip_name: '排球少年',
+                            sort: 4 },
+                        { id: 5, user_id: 0, ip_name: '蓝色监狱', sort: 5 }, { id: 6, user_id: 1, ip_name: '我的推し自定义IP',
+                            sort: 6 },
+                    ],
+                    animeRoles: [
+                        { id: 1, ip_id: 1, role_name: '灶门炭治郎' }, { id: 2, ip_id: 1, role_name: '灶门祢豆子' },
+                        { id: 3, ip_id: 1, role_name: '我妻善逸' }, { id: 4, ip_id: 2, role_name: '虎杖悠仁' },
+                        { id: 5, ip_id: 2, role_name: '五条悟' }, { id: 6, ip_id: 3, role_name: '太宰治' },
+                        { id: 7, ip_id: 4, role_name: '日向翔阳' }, { id: 8, ip_id: 5, role_name: '洁世一' },
+                    ],
+                    goodsTypes: [
+                        { id: 1, user_id: 0, type_name: '亚克力立牌', icon: '🪧', sort: 1 },
+                        { id: 2, user_id: 0, type_name: '徽章/吧唧', icon: '🔴', sort: 2 },
+                        { id: 3, user_id: 0, type_name: '色纸', icon: '🖼️', sort: 3 },
+                        { id: 4, user_id: 0, type_name: '挂件', icon: '🔑', sort: 4 },
+                        { id: 5, user_id: 0, type_name: '手办/景品', icon: '🗿', sort: 5 },
+                        { id: 6, user_id: 0, type_name: '文件夹', icon: '📁', sort: 6 },
+                    ],
+                    goodsTags: [
+                        { id: 1, user_id: 1, tag_name: '拼团' }, { id: 2, user_id: 1, tag_name: '煤炉' },
+                        { id: 3, user_id: 1, tag_name: '海运' }, { id: 4, user_id: 1, tag_name: '捆物' },
+                        { id: 5, user_id: 1, tag_name: '现货' },
+                    ],
+                    goodsBills: [
+                        { id: 1, user_id: 1, deal_type: 1, ip_id: 1, role_id: 1, goods_type_id: 1, tag_id: 1,
+                            account_id: 1, goods_num: 2, goods_price: 85.00, freight: 12.00, service_fee: 0,
+                            total_amount: 182.00, channel: '拼团', goods_status: 3, deal_time: '2026-04-15',
+                            remark: '炭治郎立牌拼团', create_time: '2026-04-15' },
+                        { id: 2, user_id: 1, deal_type: 1, ip_id: 2, role_id: 5, goods_type_id: 2, tag_id: 2,
+                            account_id: 2, goods_num: 1, goods_price: 220.00, freight: 25.00, service_fee: 10.00,
+                            total_amount: 255.00, channel: '煤炉', goods_status: 1, deal_time: '2026-04-18',
+                            remark: '五条悟绝版徽章', create_time: '2026-04-18' },
+                        { id: 3, user_id: 1, deal_type: 2, ip_id: 3, role_id: 6, goods_type_id: 3, tag_id: 5,
+                            account_id: 2, goods_num: 1, goods_price: 150.00, freight: 0, service_fee: 0,
+                            total_amount: 150.00, channel: '闲鱼', goods_status: 5, deal_time: '2026-04-20',
+                            remark: '出太宰治色纸回血', create_time: '2026-04-20' },
+                    ],
+                    goodsBudgets: [
+                        { id: 1, user_id: 1, ip_id: 0, month: '2026-04', budget: 3000.00, used: 437.00 },
+                        { id: 2, user_id: 1, ip_id: 2, month: '2026-04', budget: 800.00, used: 255.00 },
+                    ],
+                    nextId: { payAccounts: 4, animeIPs: 7, animeRoles: 9, goodsTypes: 7, goodsTags: 6, goodsBills: 4,
+                        goodsBudgets: 3 },
+                };
+            }
+
+            function loadData() {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    try { return JSON.parse(raw); } catch (e) { console.warn('数据解析失败，使用默认数据'); }
+                }
+                const d = getDefaultData();
+                saveData(d);
+                return d;
+            }
+
+            function saveData(data) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    return true;
+                } catch (e) {
+                    console.error('存储失败:', e);
+                    showToast('数据存储失败，请清理浏览器缓存', 'error');
+                    return false;
+                }
+            }
+
+            let appData = loadData();
+
+            function getNextId(key) {
+                if (!appData.nextId) appData.nextId = {};
+                if (!appData.nextId[key]) appData.nextId[key] = 1;
+                return appData.nextId[key]++;
+            }
+
+            function persist() { saveData(appData); }
+
+            // ==================== 工具函数 ====================
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            // 数据查询辅助
+            const getIPName = (id) => { const ip = appData.animeIPs.find(i => i.id === id); return ip ? ip.ip_name :
+                '未知IP'; };
+            const getRoleName = (id) => { const r = appData.animeRoles.find(i => i.id === id); return r ? r.role_name :
+                '未知角色'; };
+            const getGoodsTypeName = (id) => { const t = appData.goodsTypes.find(i => i.id === id); return t ? t.type_name :
+                '其他'; };
+            const getTagName = (id) => { const t = appData.goodsTags.find(i => i.id === id); return t ? t.tag_name : ''; };
+            const getAccountName = (id) => { const a = appData.payAccounts.find(i => i.id === id); return a ? a
+                .account_name : '未知账户'; };
+            const getDealTypeName = (t) => ['', '购入', '出物回血', '拼团补款', '代购杂费'][t] || '未知';
+            const getStatusName = (s) => ['', '现货', '待补款', '运输中', '囤货', '已出'][s] || '未知';
+            const getStatusBadge = (s) => ({ 1: 'badge-teal', 2: 'badge-orange', 3: 'badge-purple', 4: 'badge-pink',
+                5: 'badge-green' }[s] || 'badge-pink');
+            const getDealTypeBadge = (t) => ({ 1: 'badge-pink', 2: 'badge-teal', 3: 'badge-purple', 4: 'badge-orange' }[
+                t] || 'badge-pink');
+
+            // ==================== 页面切换与侧边栏 ====================
+            function switchPage(pageName) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const page = document.getElementById('page-' + pageName);
+                if (page) page.classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+                if (navItem) navItem.classList.add('active');
+                document.getElementById('sidebar').classList.remove('open'); // 移动端关闭
+                refreshPage(pageName);
+            }
+
+            function toggleSidebar() {
+                document.getElementById('sidebar').classList.toggle('open');
+            }
+
+            function refreshPage(pageName) {
+                const refreshers = {
+                    dashboard: renderDashboard,
+                    bills: renderBillList,
+                    'add-bill': populateAddBillForm,
+                    accounts: renderAccounts,
+                    materials: renderMaterials,
+                    budget: renderBudget,
+                    stats: renderStats,
+                    profile: renderProfile,
+                };
+                if (refreshers[pageName]) refreshers[pageName]();
+            }
+
+            // ==================== 金额自动计算 ====================
+            function calcTotalAmount() {
+                const price = parseFloat(document.getElementById('billPrice').value) || 0;
+                const num = parseInt(document.getElementById('billNum').value) || 1;
+                const freight = parseFloat(document.getElementById('billFreight').value) || 0;
+                const fee = parseFloat(document.getElementById('billServiceFee').value) || 0;
+                const total = (price * num + freight + fee).toFixed(2);
+                const totalInput = document.getElementById('billTotal');
+                if (totalInput) totalInput.value = total;
+            }
+
+            // ==================== 模态框 ====================
+            function openModal(title, bodyHTML, onSave) {
+                const container = document.getElementById('modalContainer');
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay';
+                overlay.innerHTML = `
+                <div class="modal">
+                  <h3>${title}</h3>
+                  <div>${bodyHTML}</div>
+                  <div class="modal-actions">
+                    <button class="btn btn-ghost btn-sm cancel-btn">取消</button>
+                    <button class="btn btn-primary btn-sm save-btn">保存</button>
+                  </div>
+                </div>`;
+                container.appendChild(overlay);
+                overlay.querySelector('.cancel-btn').onclick = () => overlay.remove();
+                overlay.querySelector('.save-btn').onclick = () => {
+                    const result = onSave(overlay);
+                    if (result !== false) overlay.remove();
+                };
+                overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+                return overlay;
+            }
+
+            function openConfirm(title, msg, onConfirm) {
+                const container = document.getElementById('modalContainer');
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay';
+                overlay.innerHTML = `
+                <div class="modal" style="max-width:400px;">
+                  <h3>${title}</h3>
+                  <p style="color:var(--text-secondary);">${msg}</p>
+                  <div class="modal-actions">
+                    <button class="btn btn-ghost btn-sm cancel-btn">取消</button>
+                    <button class="btn btn-danger btn-sm confirm-btn">确认</button>
+                  </div>
+                </div>`;
+                container.appendChild(overlay);
+                overlay.querySelector('.cancel-btn').onclick = () => overlay.remove();
+                overlay.querySelector('.confirm-btn').onclick = () => { onConfirm();
+                    overlay.remove(); };
+                overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+            }
+
+            // ==================== 仪表盘 ====================
+            function renderDashboard() {
+                const bills = appData.goodsBills.filter(b => b.user_id === CURRENT_USER_ID);
+                let totalSpend = 0,
+                    totalIncome = 0,
+                    pendingPay = 0;
+                bills.forEach(b => {
+                    if (b.deal_type === 1 || b.deal_type === 3 || b.deal_type === 4) totalSpend += b.total_amount;
+                    if (b.deal_type === 2) totalIncome += b.total_amount;
+                    if (b.goods_status === 2) pendingPay += b.total_amount;
+                });
+                const net = totalSpend - totalIncome;
+                document.getElementById('dashboardStats').innerHTML = `
+                <div class="stat-card accent-pink"><div class="stat-icon">💸</div><div class="stat-label">吃谷总支出</div><div class="stat-value">¥${totalSpend.toFixed(2)}</div></div>
+                <div class="stat-card accent-teal"><div class="stat-icon">💰</div><div class="stat-label">回血总收入</div><div class="stat-value">¥${totalIncome.toFixed(2)}</div></div>
+                <div class="stat-card accent-purple"><div class="stat-icon">📊</div><div class="stat-label">净消费</div><div class="stat-value">¥${net.toFixed(2)}</div></div>
+                <div class="stat-card accent-orange"><div class="stat-icon">⏳</div><div class="stat-label">待补款</div><div class="stat-value">¥${pendingPay.toFixed(2)}</div></div>
+              `;
+                const recent = [...bills].sort((a, b) => b.deal_time.localeCompare(a.deal_time)).slice(0, 5);
+                document.getElementById('dashboardRecentBills').innerHTML = recent.map(b => `
+                <tr><td>${b.deal_time}</td><td><span class="badge ${getDealTypeBadge(b.deal_type)}">${getDealTypeName(b.deal_type)}</span></td><td>${getIPName(b.ip_id)}</td><td>¥${b.total_amount.toFixed(2)}</td><td><span class="badge ${getStatusBadge(b.goods_status)}">${getStatusName(b.goods_status)}</span></td></tr>`
+                    ).join('') || '<tr><td colspan="5"><div class="empty-state"><span class="icon">📭</span>暂无账单</div></td></tr>';
+                const budgets = appData.goodsBudgets.filter(b => b.user_id === CURRENT_USER_ID && b.month === '2026-04');
+                document.getElementById('dashboardBudgetOverview').innerHTML = budgets.map(b => {
+                    const pct = b.budget > 0 ? Math.min(100, (b.used / b.budget) * 100) : 0;
+                    const cls = pct > 90 ? 'danger' : pct > 70 ? 'warning' : 'safe';
+                    const label = b.ip_id === 0 ? '全局预算' : getIPName(b.ip_id);
+                    return `<div style="margin-bottom:10px;"><strong>${label}</strong><span style="float:right;font-size:0.8rem;">¥${b.used.toFixed(2)} / ¥${b.budget.toFixed(2)} (${pct.toFixed(0)}%)</span>
+                <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+                }).join('') || '<div class="empty-state"><span class="icon">🎯</span>暂无预算</div>';
+            }
+
+            // ==================== 账单列表与分页 ====================
+            let billPage = 1;
+            const BILL_PAGE_SIZE = 10;
+
+            function renderBillList() {
+                const bills = appData.goodsBills.filter(b => b.user_id === CURRENT_USER_ID);
+                const search = (document.getElementById('billSearchInput')?.value || '').toLowerCase();
+                const filterType = document.getElementById('billFilterType')?.value || '';
+                const filterIP = document.getElementById('billFilterIP')?.value || '';
+                const filterStatus = document.getElementById('billFilterStatus')?.value || '';
+                let filtered = bills.filter(b => {
+                    if (search && !b.remark.toLowerCase().includes(search) && !getIPName(b.ip_id).toLowerCase()
+                        .includes(search) && !getRoleName(b.role_id).toLowerCase().includes(search)) return false;
+                    if (filterType && b.deal_type !== parseInt(filterType)) return false;
+                    if (filterIP && b.ip_id !== parseInt(filterIP)) return false;
+                    if (filterStatus && b.goods_status !== parseInt(filterStatus)) return false;
+                    return true;
+                });
+                filtered.sort((a, b) => b.deal_time.localeCompare(a.deal_time));
+                const totalPages = Math.ceil(filtered.length / BILL_PAGE_SIZE);
+                if (billPage > totalPages) billPage = Math.max(1, totalPages);
+                const start = (billPage - 1) * BILL_PAGE_SIZE;
+                const pageData = filtered.slice(start, start + BILL_PAGE_SIZE);
+
+                document.getElementById('billTableBody').innerHTML = pageData.map(b => `
+                <tr>
+                  <td>${b.deal_time}</td><td><span class="badge ${getDealTypeBadge(b.deal_type)}">${getDealTypeName(b.deal_type)}</span></td>
+                  <td>${getIPName(b.ip_id)} / ${getRoleName(b.role_id)}</td><td>${getGoodsTypeName(b.goods_type_id)}</td>
+                  <td>¥${b.goods_price.toFixed(2)}×${b.goods_num}</td><td>¥${b.freight.toFixed(2)}</td><td>¥${b.service_fee.toFixed(2)}</td>
+                  <td><strong>¥${b.total_amount.toFixed(2)}</strong></td><td>${b.channel||'-'}</td>
+                  <td><span class="badge ${getStatusBadge(b.goods_status)}">${getStatusName(b.goods_status)}</span></td>
+                  <td><button class="btn btn-ghost btn-sm" onclick="window.editBill(${b.id})">✏️</button><button class="btn btn-ghost btn-sm" onclick="window.deleteBill(${b.id})" style="color:#e05555;">🗑️</button></td>
+                </tr>`).join('') || '<tr><td colspan="11"><div class="empty-state"><span class="icon">📋</span>暂无匹配账单</div></td></tr>';
+                document.getElementById('billCountInfo').textContent =
+                    `共 ${filtered.length} 条记录，第 ${billPage}/${totalPages||1} 页`;
+                document.getElementById('billPagination').innerHTML = `
+                <button class="btn btn-ghost btn-sm" onclick="window.billPage=1;renderBillList();" ${billPage<=1?'disabled':''}>⏮</button>
+                <button class="btn btn-ghost btn-sm" onclick="window.billPage--;renderBillList();" ${billPage<=1?'disabled':''}>◀</button>
+                <span style="padding:6px;font-size:0.8rem;">${billPage}/${totalPages||1}</span>
+                <button class="btn btn-ghost btn-sm" onclick="window.billPage++;renderBillList();" ${billPage>=totalPages?'disabled':''}>▶</button>
+                <button class="btn btn-ghost btn-sm" onclick="window.billPage=totalPages;renderBillList();" ${billPage>=totalPages?'disabled':''}>⏭</button>`;
+                const ipSelect = document.getElementById('billFilterIP');
+                if (ipSelect) {
+                    const currentVal = ipSelect.value;
+                    ipSelect.innerHTML = '<option value="">全部IP</option>' + appData.animeIPs.map(ip =>
+                        `<option value="${ip.id}">${ip.ip_name}</option>`).join('');
+                    ipSelect.value = currentVal;
+                }
+            }
+
+            function deleteBill(id) {
+                openConfirm('删除账单', '确定删除该账单吗？账户余额将自动回滚。', () => {
+                    const bill = appData.goodsBills.find(b => b.id === id);
+                    if (!bill) return;
+                    const account = appData.payAccounts.find(a => a.id === bill.account_id);
+                    if (account) {
+                        if (bill.deal_type === 1 || bill.deal_type === 3 || bill.deal_type === 4) account.balance += bill
+                            .total_amount;
+                        else if (bill.deal_type === 2) account.balance -= bill.total_amount;
+                    }
+                    updateBudgetUsed(bill, true);
+                    appData.goodsBills = appData.goodsBills.filter(b => b.id !== id);
+                    persist();
+                    showToast('账单已删除，余额已回滚');
+                    renderBillList();
+                    renderDashboard();
+                });
+            }
+
+            function editBill(id) {
+                const bill = appData.goodsBills.find(b => b.id === id);
+                if (!bill) return;
+                const oldAccount = appData.payAccounts.find(a => a.id === bill.account_id);
+                if (oldAccount) {
+                    if (bill.deal_type === 1 || bill.deal_type === 3 || bill.deal_type === 4) oldAccount.balance += bill
+                        .total_amount;
+                    else if (bill.deal_type === 2) oldAccount.balance -= bill.total_amount;
+                }
+                updateBudgetUsed(bill, true);
+                persist();
+                const bodyHTML = `
+                <div class="form-row"><div class="form-group"><label>交易类型</label><select class="form-select" id="editDealType">${[1,2,3,4].map(t=>`<option value="${t}" ${bill.deal_type===t?'selected':''}>${getDealTypeName(t)}</option>`).join('')}</select></div>
+                <div class="form-group"><label>支付账户</label><select class="form-select" id="editAccount">${appData.payAccounts.filter(a=>a.user_id===CURRENT_USER_ID&&a.status===1&&!a.is_delete).map(a=>`<option value="${a.id}" ${bill.account_id===a.id?'selected':''}>${a.account_name} (¥${a.balance.toFixed(2)})</option>`).join('')}</select></div></div>
+                <div class="form-row"><div class="form-group"><label>IP</label><select class="form-select" id="editIP">${appData.animeIPs.map(ip=>`<option value="${ip.id}" ${bill.ip_id===ip.id?'selected':''}>${ip.ip_name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>角色</label><select class="form-select" id="editRole">${appData.animeRoles.filter(r=>r.ip_id===bill.ip_id).map(r=>`<option value="${r.id}" ${bill.role_id===r.id?'selected':''}>${r.role_name}</option>`).join('')}</select></div></div>
+                <div class="form-row"><div class="form-group"><label>品类</label><select class="form-select" id="editGoodsType">${appData.goodsTypes.map(t=>`<option value="${t.id}" ${bill.goods_type_id===t.id?'selected':''}>${t.type_name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>数量</label><input class="form-input" type="number" id="editNum" value="${bill.goods_num}" min="1"></div></div>
+                <div class="form-row"><div class="form-group"><label>本体单价</label><input class="form-input" type="number" id="editPrice" value="${bill.goods_price}" step="0.01"></div>
+                <div class="form-group"><label>运费</label><input class="form-input" type="number" id="editFreight" value="${bill.freight}" step="0.01"></div>
+                <div class="form-group"><label>手续费</label><input class="form-input" type="number" id="editServiceFee" value="${bill.service_fee}" step="0.01"></div></div>
+                <div class="form-row"><div class="form-group"><label>渠道</label><input class="form-input" id="editChannel" value="${bill.channel||''}"></div>
+                <div class="form-group"><label>状态</label><select class="form-select" id="editStatus">${[1,2,3,4,5].map(s=>`<option value="${s}" ${bill.goods_status===s?'selected':''}>${getStatusName(s)}</option>`).join('')}</select></div></div>
+                <div class="form-group"><label>日期</label><input class="form-input" type="date" id="editDate" value="${bill.deal_time}"></div>
+                <div class="form-group"><label>备注</label><input class="form-input" id="editRemark" value="${bill.remark||''}"></div>
+              `;
+                openModal('编辑账单', bodyHTML, (overlay) => {
+                    const getVal = id => overlay.querySelector('#' + id)?.value;
+                    const newTotal = (parseFloat(getVal('editPrice')) * parseInt(getVal('editNum'))) + parseFloat(
+                        getVal('editFreight')) + parseFloat(getVal('editServiceFee'));
+                    bill.deal_type = parseInt(getVal('editDealType'));
+                    bill.account_id = parseInt(getVal('editAccount'));
+                    bill.ip_id = parseInt(getVal('editIP'));
+                    bill.role_id = parseInt(getVal('editRole'));
+                    bill.goods_type_id = parseInt(getVal('editGoodsType'));
+                    bill.goods_num = parseInt(getVal('editNum'));
+                    bill.goods_price = parseFloat(getVal('editPrice'));
+                    bill.freight = parseFloat(getVal('editFreight'));
+                    bill.service_fee = parseFloat(getVal('editServiceFee'));
+                    bill.total_amount = newTotal;
+                    bill.channel = getVal('editChannel');
+                    bill.goods_status = parseInt(getVal('editStatus'));
+                    bill.deal_time = getVal('editDate');
+                    bill.remark = getVal('editRemark');
+                    const newAccount = appData.payAccounts.find(a => a.id === bill.account_id);
+                    if (newAccount) {
+                        if (bill.deal_type === 1 || bill.deal_type === 3 || bill.deal_type === 4) newAccount.balance -=
+                            newTotal;
+                        else if (bill.deal_type === 2) newAccount.balance += newTotal;
+                    }
+                    updateBudgetUsed(bill, false);
+                    persist();
+                    showToast('账单已更新');
+                    renderBillList();
+                    renderDashboard();
+                });
+                setTimeout(() => {
+                    const ipSel = overlay?.querySelector('#editIP');
+                    const roleSel = overlay?.querySelector('#editRole');
+                    if (ipSel && roleSel) {
+                        ipSel.onchange = () => {
+                            const ipId = parseInt(ipSel.value);
+                            roleSel.innerHTML = appData.animeRoles.filter(r => r.ip_id === ipId).map(r =>
+                                `<option value="${r.id}">${r.role_name}</option>`).join('');
+                        };
+                    }
+                }, 100);
+            }
+
+            function updateBudgetUsed(bill, isRollback) {
+                const month = bill.deal_time.substring(0, 7);
+                const budgets = appData.goodsBudgets.filter(b => b.user_id === bill.user_id && b.month === month);
+                const amount = (bill.deal_type === 2) ? -bill.total_amount : bill.total_amount;
+                const delta = isRollback ? -amount : amount;
+                budgets.forEach(b => {
+                    if (b.ip_id === 0 || b.ip_id === bill.ip_id) {
+                        b.used = Math.max(0, (b.used || 0) + delta);
+                    }
+                });
+            }
+
+            function exportCSV() {
+                const bills = appData.goodsBills.filter(b => b.user_id === CURRENT_USER_ID);
+                let csv = '日期,类型,IP,角色,品类,数量,本体单价,运费,手续费,总金额,渠道,状态,备注\n';
+                bills.forEach(b => {
+                    csv +=
+                        `${b.deal_time},${getDealTypeName(b.deal_type)},${getIPName(b.ip_id)},${getRoleName(b.role_id)},${getGoodsTypeName(b.goods_type_id)},${b.goods_num},${b.goods_price},${b.freight},${b.service_fee},${b.total_amount},${b.channel},${getStatusName(b.goods_status)},${b.remark}\n`;
+                });
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '谷子账单导出.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('导出成功！');
+            }
+
+            // ==================== 快捷记账表单 ====================
+            function populateAddBillForm() {
+                const accountSel = document.getElementById('billAccount');
+                accountSel.innerHTML = appData.payAccounts.filter(a => a.user_id === CURRENT_USER_ID && a.status === 1 &&
+                    !a.is_delete).map(a =>
+                    `<option value="${a.id}">${a.account_name} (¥${a.balance.toFixed(2)})</option>`).join('');
+                const ipSel = document.getElementById('billIP');
+                ipSel.innerHTML = appData.animeIPs.map(ip => `<option value="${ip.id}">${ip.ip_name}</option>`).join('');
+                updateRoleSelect();
+                const goodsTypeSel = document.getElementById('billGoodsType');
+                goodsTypeSel.innerHTML = '<option value="">不选择</option>' + appData.goodsTypes.map(t =>
+                    `<option value="${t.id}">${t.icon||'📦'} ${t.type_name}</option>`).join('');
+                const tagSel = document.getElementById('billTag');
+                tagSel.innerHTML = '<option value="">无</option>' + appData.goodsTags.filter(t => t.user_id ===
+                    CURRENT_USER_ID).map(t => `<option value="${t.id}">${t.tag_name}</option>`).join('');
+                document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('billDealType').value = '1';
+                document.getElementById('billStatus').value = '1';
+                calcTotalAmount();
+            }
+
+            function updateRoleSelect() {
+                const ipId = parseInt(document.getElementById('billIP')?.value || appData.animeIPs[0]?.id || 1);
+                const roleSel = document.getElementById('billRole');
+                roleSel.innerHTML = appData.animeRoles.filter(r => r.ip_id === ipId).map(r =>
+                    `<option value="${r.id}">${r.role_name}</option>`).join('');
+            }
+
+            function onDealTypeChange() {
+                const type = parseInt(document.getElementById('billDealType').value);
+                const statusSel = document.getElementById('billStatus');
+                if (type === 2) statusSel.value = '5';
+                else if (type === 3) statusSel.value = '2';
+                else statusSel.value = '1';
+            }
+
+            function submitBill(e) {
+                e.preventDefault();
+                const getVal = id => document.getElementById(id)?.value;
+                const dealType = parseInt(getVal('billDealType'));
+                const accountId = parseInt(getVal('billAccount'));
+                const ipId = parseInt(getVal('billIP'));
+                const roleId = parseInt(getVal('billRole'));
+                const goodsTypeId = parseInt(getVal('billGoodsType')) || 0;
+                const num = parseInt(getVal('billNum')) || 1;
+                const price = parseFloat(getVal('billPrice')) || 0;
+                const freight = parseFloat(getVal('billFreight')) || 0;
+                const serviceFee = parseFloat(getVal('billServiceFee')) || 0;
+                const totalAmount = (price * num) + freight + serviceFee;
+
+                if (!accountId || !ipId || !roleId) { showToast('请填写必填项', 'error'); return false; }
+                if (price < 0 || freight < 0 || serviceFee < 0) { showToast('金额不能为负数', 'error'); return false; }
+                if (totalAmount <= 0 && dealType !== 4) { showToast('金额必须大于0', 'error'); return false; }
+
+                const account = appData.payAccounts.find(a => a.id === accountId);
+                if (!account) { showToast('账户不存在', 'error'); return false; }
+                if ((dealType === 1 || dealType === 3 || dealType === 4) && account.balance < totalAmount) {
+                    showToast('账户余额不足！', 'error');
+                    return false;
+                }
+
+                const bill = {
+                    id: getNextId('goodsBills'),
+                    user_id: CURRENT_USER_ID,
+                    deal_type: dealType,
+                    ip_id: ipId,
+                    role_id: roleId,
+                    goods_type_id: goodsTypeId,
+                    tag_id: parseInt(getVal('billTag')) || 0,
+                    account_id: accountId,
+                    goods_num: num,
+                    goods_price: price,
+                    freight: freight,
+                    service_fee: serviceFee,
+                    total_amount: totalAmount,
+                    channel: getVal('billChannel') || '',
+                    goods_status: parseInt(getVal('billStatus')) || 1,
+                    deal_time: getVal('billDate') || new Date().toISOString().split('T')[0],
+                    remark: getVal('billRemark') || '',
+                    img_url: '',
+                    create_time: new Date().toISOString().split('T')[0],
+                };
+                appData.goodsBills.push(bill);
+                if (dealType === 1 || dealType === 3 || dealType === 4) account.balance -= totalAmount;
+                else if (dealType === 2) account.balance += totalAmount;
+                updateBudgetUsed(bill, false);
+                persist();
+                showToast('记账成功！🌸');
+                document.getElementById('addBillForm').reset();
+                populateAddBillForm();
+                renderDashboard();
+                return false;
+            }
+
+            // ==================== 账户管理 ====================
+            function renderAccounts() {
+                const accounts = appData.payAccounts.filter(a => a.user_id === CURRENT_USER_ID && !a.is_delete);
+                document.getElementById('accountCards').innerHTML = accounts.map(a => `
+                <div class="stat-card accent-${a.balance>5000?'purple':a.balance>1000?'teal':'pink'}">
+                  <div class="stat-icon">💳</div><div class="stat-label">${a.account_name}</div>
+                  <div class="stat-value">¥${a.balance.toFixed(2)}</div>
+                  <span class="badge ${a.status===1?'badge-teal':'badge-orange'}">${a.status===1?'启用':'禁用'}</span>
+                </div>`).join('');
+                document.getElementById('accountTableBody').innerHTML = accounts.map(a => `
+                <tr>
+                  <td><strong>${a.account_name}</strong></td><td>¥${a.balance.toFixed(2)}</td>
+                  <td><span class="badge ${a.status===1?'badge-teal':'badge-orange'}">${a.status===1?'启用':'禁用'}</span></td>
+                  <td>${a.create_time}</td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm" onclick="window.editAccount(${a.id})">✏️</button>
+                    <button class="btn btn-ghost btn-sm" onclick="window.toggleAccount(${a.id})" style="color:#f59e4b;">${a.status===1?'🔒禁用':'🔓启用'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="window.deleteAccount(${a.id})" style="color:#e05555;">🗑️</button>
+                  </td>
+                </tr>`).join('');
+            }
+
+            function openAccountModal(editId = null) {
+                const acc = editId ? appData.payAccounts.find(a => a.id === editId) : null;
+                const bodyHTML = `
+                <div class="form-group"><label>账户名称</label><input class="form-input" id="accName" value="${acc?acc.account_name:''}" placeholder="如：微信零钱"></div>
+                <div class="form-group"><label>初始余额</label><input class="form-input" type="number" id="accBalance" value="${acc?acc.balance:'0.00'}" step="0.01" ${acc?'readonly':''}></div>
+                ${acc?`<p style="font-size:0.75rem;color:var(--text-secondary);">余额由系统自动核算，不可手动修改</p>`:''}
+              `;
+                openModal(acc ? '编辑账户' : '添加账户', bodyHTML, (overlay) => {
+                    const name = overlay.querySelector('#accName').value.trim();
+                    const balance = parseFloat(overlay.querySelector('#accBalance').value) || 0;
+                    if (!name) { showToast('请输入账户名称', 'error'); return false; }
+                    if (acc) {
+                        acc.account_name = name;
+                    } else {
+                        appData.payAccounts.push({ id: getNextId('payAccounts'), user_id: CURRENT_USER_ID,
+                            account_name: name, balance: balance, status: 1, is_delete: 0, create_time: new Date()
+                                .toISOString().split('T')[0] });
+                    }
+                    persist();
+                    showToast(acc ? '账户已更新' : '账户已添加');
+                    renderAccounts();
+                });
+            }
+
+            function editAccount(id) { openAccountModal(id); }
+
+            function toggleAccount(id) {
+                const acc = appData.payAccounts.find(a => a.id === id);
+                if (acc) { acc.status = acc.status === 1 ? 0 : 1;
+                    persist();
+                    renderAccounts();
+                    showToast('状态已更新'); }
+            }
+
+            function deleteAccount(id) {
+                openConfirm('删除账户', '删除后该账户将不可用（软删除），确定吗？', () => {
+                    const acc = appData.payAccounts.find(a => a.id === id);
+                    if (acc) { acc.is_delete = 1;
+                        persist();
+                        renderAccounts();
+                        showToast('账户已删除'); }
+                });
+            }
+
+            // ==================== 素材库 ====================
+            function renderMaterials() {
+                document.getElementById('ipList').innerHTML = appData.animeIPs.map(ip => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span>📺 <strong>${ip.ip_name}</strong> ${ip.user_id===0?'<span class="badge badge-purple">公共</span>':'<span class="badge badge-pink">自定义</span>'}</span>
+                  <div>
+                    <button class="btn btn-ghost btn-sm" onclick="window.editIP(${ip.id})">✏️</button>
+                    ${ip.user_id!==0?`<button class="btn btn-ghost btn-sm" onclick="window.deleteIP(${ip.id})" style="color:#e05555;">🗑️</button>`:''}
+                  </div>
+                </div>`).join('');
+                document.getElementById('roleList').innerHTML = appData.animeRoles.map(r => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span>🎭 <strong>${r.role_name}</strong> <span style="color:var(--text-secondary);">[${getIPName(r.ip_id)}]</span></span>
+                  <button class="btn btn-ghost btn-sm" onclick="window.deleteRole(${r.id})" style="color:#e05555;">🗑️</button>
+                </div>`).join('');
+                document.getElementById('goodsTypeList').innerHTML = appData.goodsTypes.map(t => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span>${t.icon||'📦'} <strong>${t.type_name}</strong></span>
+                  ${t.user_id!==0?`<button class="btn btn-ghost btn-sm" onclick="window.deleteGoodsType(${t.id})" style="color:#e05555;">🗑️</button>`:'<span class="badge badge-purple">系统</span>'}
+                </div>`).join('');
+            }
+
+            function openIPModal(editId = null) {
+                const ip = editId ? appData.animeIPs.find(i => i.id === editId) : null;
+                openModal(ip ? '编辑IP' : '添加IP作品',
+                    `<div class="form-group"><label>IP名称</label><input class="form-input" id="ipName" value="${ip?ip.ip_name:''}"></div>`,
+                    (overlay) => {
+                        const name = overlay.querySelector('#ipName').value.trim();
+                        if (!name) { showToast('请输入名称', 'error'); return false; }
+                        if (ip) { ip.ip_name = name; } else { appData.animeIPs.push({ id: getNextId('animeIPs'),
+                                user_id: CURRENT_USER_ID, ip_name: name, sort: 99 }); }
+                        persist();
+                        renderMaterials();
+                        showToast(ip ? 'IP已更新' : 'IP已添加');
+                    });
+            }
+
+            function editIP(id) { openIPModal(id); }
+
+            function deleteIP(id) {
+                openConfirm('删除IP', '确定删除该IP吗？', () => {
+                    appData.animeIPs = appData.animeIPs.filter(i => i.id !== id);
+                    persist();
+                    renderMaterials();
+                    showToast('IP已删除');
+                });
+            }
+
+            function openRoleModal() {
+                const ipOptions = appData.animeIPs.map(ip => `<option value="${ip.id}">${ip.ip_name}</option>`).join('');
+                openModal('添加角色', `
+                <div class="form-group"><label>所属IP</label><select class="form-select" id="roleIP">${ipOptions}</select></div>
+                <div class="form-group"><label>角色名称</label><input class="form-input" id="roleName"></div>
+              `, (overlay) => {
+                    const ipId = parseInt(overlay.querySelector('#roleIP').value);
+                    const name = overlay.querySelector('#roleName').value.trim();
+                    if (!name) { showToast('请输入角色名', 'error'); return false; }
+                    appData.animeRoles.push({ id: getNextId('animeRoles'), ip_id: ipId, role_name: name });
+                    persist();
+                    renderMaterials();
+                    showToast('角色已添加');
+                });
+            }
+
+            function deleteRole(id) {
+                openConfirm('删除角色', '确定删除该角色吗？', () => {
+                    appData.animeRoles = appData.animeRoles.filter(r => r.id !== id);
+                    persist();
+                    renderMaterials();
+                    showToast('角色已删除');
+                });
+            }
+
+            function openGoodsTypeModal() {
+                openModal('添加谷子品类', `
+                <div class="form-group"><label>品类名称</label><input class="form-input" id="typeName"></div>
+                <div class="form-group"><label>图标(emoji)</label><input class="form-input" id="typeIcon" placeholder="如：🪧"></div>
+              `, (overlay) => {
+                    const name = overlay.querySelector('#typeName').value.trim();
+                    const icon = overlay.querySelector('#typeIcon').value.trim() || '📦';
+                    if (!name) { showToast('请输入品类名', 'error'); return false; }
+                    appData.goodsTypes.push({ id: getNextId('goodsTypes'), user_id: CURRENT_USER_ID, type_name: name,
+                        icon: icon, sort: 99 });
+                    persist();
+                    renderMaterials();
+                    showToast('品类已添加');
+                });
+            }
+
+            function deleteGoodsType(id) {
+                openConfirm('删除品类', '确定删除吗？', () => {
+                    appData.goodsTypes = appData.goodsTypes.filter(t => t.id !== id);
+                    persist();
+                    renderMaterials();
+                    showToast('品类已删除');
+                });
+            }
+
+            // ==================== 预算管理 ====================
+            function renderBudget() {
+                const budgets = appData.goodsBudgets.filter(b => b.user_id === CURRENT_USER_ID);
+                document.getElementById('budgetList').innerHTML = budgets.map(b => {
+                    const pct = b.budget > 0 ? Math.min(100, (b.used / b.budget) * 100) : 0;
+                    const cls = pct > 90 ? 'danger' : pct > 70 ? 'warning' : 'safe';
+                    return `
+                <div class="card" style="margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${b.ip_id===0?'🌐 全局预算':getIPName(b.ip_id)}</strong><span style="font-size:0.8rem;">${b.month}</span>
+                  </div>
+                  <div style="margin:8px 0;">¥${b.used.toFixed(2)} / ¥${b.budget.toFixed(2)} <span style="font-size:0.8rem;">(${pct.toFixed(0)}%)</span></div>
+                  <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
+                  ${pct>90?'<span style="color:#e05555;font-size:0.75rem;">⚠️ 超支警告！</span>':''}
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-ghost btn-sm" onclick="window.editBudget(${b.id})">✏️</button>
+                    <button class="btn btn-ghost btn-sm" onclick="window.deleteBudget(${b.id})" style="color:#e05555;">🗑️</button>
+                  </div>
+                </div>`;
+                }).join('') || '<div class="empty-state"><span class="icon">🎯</span>暂无预算设置</div>';
+            }
+
+            function openBudgetModal(editId = null) {
+                const b = editId ? appData.goodsBudgets.find(x => x.id === editId) : null;
+                const ipOptions = '<option value="0">🌐 全局预算</option>' + appData.animeIPs.map(ip =>
+                    `<option value="${ip.id}">${ip.ip_name}</option>`).join('');
+                openModal(b ? '编辑预算' : '设置预算', `
+                <div class="form-group"><label>IP范围</label><select class="form-select" id="budgetIP">${ipOptions}</select></div>
+                <div class="form-group"><label>月份</label><input class="form-input" type="month" id="budgetMonth" value="${b?b.month:'2026-04'}"></div>
+                <div class="form-group"><label>预算金额 ¥</label><input class="form-input" type="number" id="budgetAmount" value="${b?b.budget:'1000'}" step="0.01"></div>
+              `, (overlay) => {
+                    const ipId = parseInt(overlay.querySelector('#budgetIP').value);
+                    const month = overlay.querySelector('#budgetMonth').value;
+                    const amount = parseFloat(overlay.querySelector('#budgetAmount').value) || 0;
+                    if (!month || amount <= 0) { showToast('请填写完整信息', 'error'); return false; }
+                    if (b) {
+                        b.ip_id = ipId;
+                        b.month = month;
+                        b.budget = amount;
+                    } else {
+                        const bills = appData.goodsBills.filter(bi => bi.user_id === CURRENT_USER_ID && bi.deal_time
+                            .startsWith(month));
+                        let used = 0;
+                        bills.forEach(bi => { if (ipId === 0 || bi.ip_id === ipId) used += (bi.deal_type === 2 ? -bi
+                                .total_amount : bi.total_amount); });
+                        appData.goodsBudgets.push({ id: getNextId('goodsBudgets'), user_id: CURRENT_USER_ID, ip_id: ipId,
+                            month, budget: amount, used: Math.max(0, used) });
+                    }
+                    persist();
+                    renderBudget();
+                    showToast(b ? '预算已更新' : '预算已设置');
+                });
+            }
+
+            function editBudget(id) { openBudgetModal(id); }
+
+            function deleteBudget(id) {
+                openConfirm('删除预算', '确定删除该预算设置吗？', () => {
+                    appData.goodsBudgets = appData.goodsBudgets.filter(b => b.id !== id);
+                    persist();
+                    renderBudget();
+                    showToast('预算已删除');
+                });
+            }
+
+            // ==================== 统计 ====================
+            function renderStats() {
+                const bills = appData.goodsBills.filter(b => b.user_id === CURRENT_USER_ID);
+                const ipMap = {};
+                bills.forEach(b => { if (b.deal_type !== 2) { const k = getIPName(b.ip_id);
+                        ipMap[k] = (ipMap[k] || 0) + b.total_amount; } });
+                const ipEntries = Object.entries(ipMap).sort((a, b) => b[1] - a[1]);
+                const totalIPSpend = ipEntries.reduce((s, e) => s + e[1], 0);
+                const monthMap = {};
+                bills.forEach(b => {
+                    const m = b.deal_time.substring(0, 7);
+                    if (!monthMap[m]) monthMap[m] = { spend: 0, income: 0 };
+                    if (b.deal_type === 2) monthMap[m].income += b.total_amount;
+                    else monthMap[m].spend += b.total_amount;
+                });
+                const monthEntries = Object.entries(monthMap).sort();
+                document.getElementById('statsContent').innerHTML = `
+                <h4 style="margin-bottom:12px;">📊 IP消费占比</h4>
+                ${ipEntries.map(([name,amt])=>{ const pct=totalIPSpend>0?(amt/totalIPSpend*100).toFixed(1):0; return `<div style="margin-bottom:8px;"><span>${name}</span><span style="float:right;">¥${amt.toFixed(2)} (${pct}%)</span><div class="progress-bar"><div class="progress-fill safe" style="width:${pct}%;background:linear-gradient(90deg,#f04878,#b388ff);"></div></div></div>`; }).join('')||'<div class="empty-state"><span class="icon">📊</span>暂无数据</div>'}
+                <h4 style="margin:20px 0 12px;">📅 月度趋势</h4>
+                <div class="table-wrap"><table><thead><tr><th>月份</th><th>支出</th><th>收入</th><th>净消费</th></tr></thead><tbody>${monthEntries.map(([m,d])=>`<tr><td>${m}</td><td>¥${d.spend.toFixed(2)}</td><td>¥${d.income.toFixed(2)}</td><td>¥${(d.spend-d.income).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty-state"><span class="icon">📅</span>暂无数据</div></td></tr>'}</tbody></table></div>
+                <h4 style="margin:20px 0 12px;">🎭 角色消费排行</h4>
+                ${(()=>{ const rm={}; bills.forEach(b=>{ if(b.deal_type!==2){ const k=getRoleName(b.role_id); rm[k]=(rm[k]||0)+b.total_amount; }}); return Object.entries(rm).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,a])=>`<div style="margin-bottom:4px;">🎭 ${n}: <strong>¥${a.toFixed(2)}</strong></div>`).join('')||'<div class="empty-state"><span class="icon">🎭</span>暂无数据</div>'; })()}
+              `;
+            }
+
+            // ==================== 个人中心 ====================
+            function renderProfile() {
+                const user = appData.users.find(u => u.id === CURRENT_USER_ID);
+                document.getElementById('profileNickname').textContent = user?.nickname || '吃谷人';
+                document.getElementById('profileUserId').textContent = CURRENT_USER_ID;
+            }
+
+            function changeNickname() {
+                const user = appData.users.find(u => u.id === CURRENT_USER_ID);
+                openModal('修改昵称',
+                    `<div class="form-group"><label>新昵称</label><input class="form-input" id="newNickname" value="${user?.nickname||''}"></div>`,
+                    (overlay) => {
+                        const name = overlay.querySelector('#newNickname').value.trim();
+                        if (!name) { showToast('请输入昵称', 'error'); return false; }
+                        if (user) { user.nickname = name;
+                            persist();
+                            renderProfile();
+                            showToast('昵称已更新🌸'); }
+                    });
+            }
+
+            function resetAllData() {
+                openConfirm('⚠️ 重置全部数据', '此操作将清除所有数据并恢复默认，不可恢复！确定吗？', () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appData = getDefaultData();
+                    persist();
+                    showToast('数据已重置');
+                    switchPage('dashboard');
+                    renderDashboard();
+                });
+            }
+
+            // ==================== 初始化 ====================
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const pageName = item.dataset.page;
+                        if (pageName) switchPage(pageName);
+                    });
+                });
+                populateAddBillForm();
+                renderDashboard();
+                renderBillList();
+                renderAccounts();
+                renderMaterials();
+                renderBudget();
+                renderProfile();
+                const ipSelect = document.getElementById('billFilterIP');
+                if (ipSelect) ipSelect.innerHTML = '<option value="">全部IP</option>' + appData.animeIPs.map(ip =>
+                    `<option value="${ip.id}">${ip.ip_name}</option>`).join('');
+            });
+
+            document.getElementById('mainContent').addEventListener('click', (e) => {
+                if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+            });
+
+            // 暴露全局函数供内联onclick使用
+            window.toggleSidebar = toggleSidebar;
+            window.switchPage = switchPage;
+            window.editBill = editBill;
+            window.deleteBill = deleteBill;
+            window.editAccount = editAccount;
+            window.toggleAccount = toggleAccount;
+            window.deleteAccount = deleteAccount;
+            window.editIP = editIP;
+            window.deleteIP = deleteIP;
+            window.deleteRole = deleteRole;
+            window.deleteGoodsType = deleteGoodsType;
+            window.editBudget = editBudget;
+            window.deleteBudget = deleteBudget;
+            window.renderBillList = renderBillList;
+            window.billPage = billPage;
+
+            console.log('🌸 二次元谷子记账 v1.1 已就绪');
+        })();
+    </script>
+</body>
+</html>
